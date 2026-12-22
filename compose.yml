@@ -1,0 +1,52 @@
+name: warranty-receipt-archive
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: warranty
+      POSTGRES_USER: warranty
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+      - ./schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U warranty -d warranty"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+    restart: unless-stopped
+  warranty-api:
+    build: .
+    environment:
+      PGHOST: db
+      PGDATABASE: warranty
+      PGUSER: warranty
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      WARRANTY_API_TOKEN: ${WARRANTY_API_TOKEN:?set WARRANTY_API_TOKEN}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+      TZ: ${AUDIT_TIMEZONE:-Europe/Moscow}
+    ports: ["127.0.0.1:18080:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+  n8n:
+    image: ${N8N_IMAGE:-docker.n8n.io/n8nio/n8n:latest}
+    environment:
+      N8N_HOST: localhost
+      N8N_PROTOCOL: http
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?set N8N_ENCRYPTION_KEY}
+      GENERIC_TIMEZONE: ${AUDIT_TIMEZONE:-Europe/Moscow}
+      TZ: ${AUDIT_TIMEZONE:-Europe/Moscow}
+    ports: ["127.0.0.1:5678:5678"]
+    volumes:
+      - n8n_data:/home/node/.n8n
+    depends_on:
+      - warranty-api
+    restart: unless-stopped
+volumes:
+  pg_data:
+  n8n_data:

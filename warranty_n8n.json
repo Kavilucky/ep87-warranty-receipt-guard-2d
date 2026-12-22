@@ -1,0 +1,11 @@
+{
+ "name":"Ловец гарантии — архив и напоминания",
+ "active":false,
+ "nodes":[
+  {"parameters":{"rule":{"interval":[{"field":"minutes","minutesInterval":2}]}},"id":"1b32b673-92f1-4a11-b6a2-33ef761a9e57","name":"Проверка каждые две минуты","type":"n8n-nodes-base.scheduleTrigger","typeVersion":1.2,"position":[0,0]},
+  {"parameters":{},"id":"5c4ff8ef-95c2-45ac-8c28-5b933ee5da27","name":"Ручной прогон","type":"n8n-nodes-base.manualTrigger","typeVersion":1,"position":[0,220]},
+  {"parameters":{"method":"POST","url":"http://warranty-api:8080/tick","authentication":"genericCredentialType","genericAuthType":"httpHeaderAuth","options":{"timeout":240000}},"id":"d771cb07-e2b5-4b86-b74b-595ca0ccda33","name":"OCR, архив и напоминания","type":"n8n-nodes-base.httpRequest","typeVersion":4.2,"position":[300,110]}
+ ],
+ "connections":{"Проверка каждые две минуты":{"main":[[{"node":"OCR, архив и напоминания","type":"main","index":0}]]},"Ручной прогон":{"main":[[{"node":"OCR, архив и напоминания","type":"main","index":0}]]}},
+ "settings":{"executionOrder":"v1"}
+}
